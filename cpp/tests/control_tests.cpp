@@ -1,6 +1,7 @@
 #include <cassert>
 #include <limits>
 #include "IrrigationScheduler.h"
+#include "MillisRolloverClock.h"
 int main() {
   using namespace irrigation;
   Controller c(Settings(30,55,10,5));
@@ -21,4 +22,11 @@ int main() {
   assert(!invalid.ingest(1,20,true).valid);
   Controller bad(Settings(60,55));
   assert(!bad.ingest(0,20,true).valid);
+  MillisRolloverClock clock;
+  assert(clock.tick(0xFFFFFF00UL)==0.0);
+  assert(clock.tick(0x000000F4UL)==0.5);
+  assert(clock.elapsed_milliseconds()==500U);
+  assert(clock.tick(0x000004DCUL)==1.5);
+  clock.reset();
+  assert(clock.tick(1234U)==0.0);
 }

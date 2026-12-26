@@ -42,7 +42,18 @@ ctest --test-dir build --output-on-failure
 ```
 
 GitHub Actions checks GCC and Clang compilation. Actual Arduino/ESP32 firmware
-compilation, long-running `millis()` rollover, calibrated moisture sensors,
-electrical isolation, fail-safe relays, physical water-level sensing and
-independent overrun cutoff are **not yet tested**. Never use a GPIO to directly
-drive a motor or connect this prototype to unattended watering equipment.
+compilation, calibrated moisture sensors, electrical isolation, fail-safe relays,
+physical water-level sensing and independent overrun cutoff remain unverified.
+Never use a GPIO to directly drive a motor or connect this prototype to unattended
+watering equipment.
+
+## Rollover-safe Arduino timebase
+
+`MillisRolloverClock.h` converts wrapping 32-bit Arduino `millis()` samples into
+monotonic elapsed seconds using unsigned subtraction and a 64-bit accumulator.
+It replaces the old `millis()/1000.0` timestamp, which moved backwards after the
+approximately 49.7-day `millis()` rollover and caused the controller to reject
+future samples. Call `tick(millis())` at least once per 2^31 milliseconds; a longer
+gap is ambiguous. This is a software timebase, not a real-time clock, and it does
+not survive reboot. The demo still uses simulated moisture and an LED indicator,
+not a real pump.
